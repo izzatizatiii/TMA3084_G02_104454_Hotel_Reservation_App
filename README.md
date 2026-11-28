@@ -16,7 +16,7 @@ A few resources to get you started if this is your first Flutter project:
 
 TMA3084 Group 02, Lab 06 Lesson 08.
 
-![CI](https://github.com/izzatizatiii/TMA3084_G02_104454_-Hotel_Reservation_App.git)
+![CI](https://github.com/izzatizatiii/TMA3084_G02_104454_Hotel_Reservation_App/actions/workflows/ci.yml/badge.svg)
 
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
