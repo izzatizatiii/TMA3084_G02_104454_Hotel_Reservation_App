@@ -54,7 +54,8 @@ class _RoomListScreenState extends State<RoomListScreen> {
             ),
             decoration: BoxDecoration(
               color: isSelected ? colors.primaryContainer : Colors.white,
-              borderRadius: BorderRadius.circular(20), // VISUAL CHANGE 2: card styling
+              // VISUAL CHANGE 2: card styling (rounded corners and shadow)
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isSelected ? colors.primary : Colors.transparent,
                 width: 2,
@@ -67,33 +68,38 @@ class _RoomListScreenState extends State<RoomListScreen> {
                 ),
               ],
             ),
-            child: ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              leading: CircleAvatar(
-                backgroundColor: colors.primary,
-                foregroundColor: Colors.white,
-                child: Icon(room.icon),
-              ),
-              title: Text(
-                room.name,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Text(room.description),
-              trailing: Text(
-                'RM ${room.pricePerNight}',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: colors.primary,
+            // The transparent Material lets the ListTile show its tap effect
+            // on top of the coloured card.
+            child: Material(
+              color: Colors.transparent,
+              child: ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
                 ),
+                leading: CircleAvatar(
+                  backgroundColor: colors.primary,
+                  foregroundColor: Colors.white,
+                  child: Icon(room.icon),
+                ),
+                title: Text(
+                  room.name,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(room.description),
+                trailing: Text(
+                  'RM ${room.pricePerNight}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: colors.primary,
+                  ),
+                ),
+                onTap: () {
+                  setState(() => _selected = index);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('${room.name} selected')),
+                  );
+                },
               ),
-              onTap: () {
-                setState(() => _selected = index);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('${room.name} selected')),
-                );
-              },
             ),
           );
         },
