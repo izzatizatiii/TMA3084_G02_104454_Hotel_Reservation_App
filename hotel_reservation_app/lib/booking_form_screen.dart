@@ -48,7 +48,8 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => RoomListScreen(guestName: _nameController.text.trim()),
+          builder: (_) =>
+              RoomListScreen(guestName: _nameController.text.trim()),
         ),
       );
     }
@@ -89,14 +90,23 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.calendar_today),
-                title: Text(
-                  _checkIn == null
-                      ? 'Choose check-in date'
-                      : 'Check-in: ${_checkIn!.day}/${_checkIn!.month}/${_checkIn!.year}',
+                // ANIMATION 1: AnimatedSwitcher. The date text fades
+                // from "Choose check-in date" to the picked date.
+                title: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 400),
+                  child: Text(
+                    _checkIn == null
+                        ? 'Choose check-in date'
+                        : 'Check-in: ${_checkIn!.day}/${_checkIn!.month}/${_checkIn!.year}',
+                    key: ValueKey(_checkIn),
+                  ),
                 ),
                 subtitle: dateError == null
                     ? null
-                    : Text(dateError, style: const TextStyle(color: Colors.red)),
+                    : Text(
+                        dateError,
+                        style: const TextStyle(color: Colors.red),
+                      ),
                 onTap: _pickDate,
               ),
               CheckboxListTile(
@@ -105,15 +115,15 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                 title: const Text('I accept the hotel policy'),
                 subtitle: agreeError == null
                     ? null
-                    : Text(agreeError, style: const TextStyle(color: Colors.red)),
+                    : Text(
+                        agreeError,
+                        style: const TextStyle(color: Colors.red),
+                      ),
                 value: _agreed,
                 onChanged: (v) => setState(() => _agreed = v ?? false),
               ),
               const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _continue,
-                child: const Text('Continue'),
-              ),
+              FilledButton(onPressed: _continue, child: const Text('Continue')),
             ],
           ),
         ),

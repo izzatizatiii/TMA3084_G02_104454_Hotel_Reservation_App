@@ -9,9 +9,20 @@ class HotelApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    // VISUAL CHANGE 1: colour theme (teal seed colour + warm background)
+    return MaterialApp(
       title: 'Hotel Reservation',
-      home: BookingFormScreen(),
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        scaffoldBackgroundColor: const Color(0xFFF1F8F6),
+        appBarTheme: const AppBarTheme(
+          centerTitle: true,
+          backgroundColor: Color.fromARGB(255, 206, 203, 187),
+          foregroundColor: Colors.white,
+        ),
+      ),
+      home: const BookingFormScreen(),
     );
   }
 }
