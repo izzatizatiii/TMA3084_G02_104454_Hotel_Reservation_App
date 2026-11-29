@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'booking_form_screen.dart';
+import 'booking_form_page.dart';
 
 void main() => runApp(const HotelApp());
 
@@ -9,7 +9,7 @@ class HotelApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // VISUAL CHANGE 1: colour theme (teal seed colour + warm background)
+    // MY CHANGE (visual): teal colour theme, light background, teal app bar
     return MaterialApp(
       title: 'Hotel Reservation',
       theme: ThemeData(
@@ -18,11 +18,11 @@ class HotelApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFF1F8F6),
         appBarTheme: const AppBarTheme(
           centerTitle: true,
-          backgroundColor: Color.fromARGB(255, 206, 203, 187),
+          backgroundColor: Colors.teal,
           foregroundColor: Colors.white,
         ),
       ),
-      home: const BookingFormScreen(),
+      home: const BookingFormPage(),
     );
   }
 }
