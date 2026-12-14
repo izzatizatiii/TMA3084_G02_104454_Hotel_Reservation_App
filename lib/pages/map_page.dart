@@ -5,7 +5,9 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 class MapPage extends StatefulWidget {
-  const MapPage({super.key});
+  const MapPage({super.key, this.hotelStream});
+
+  final Stream<List<Map<String, dynamic>>>? hotelStream;
 
   @override
   State<MapPage> createState() => _MapPageState();
@@ -150,8 +152,15 @@ class _MapPageState extends State<MapPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Hotel Map')),
-      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-        stream: FirebaseFirestore.instance.collection('hotels').snapshots(),
+      body: StreamBuilder<List<Map<String, dynamic>>>(
+        stream:
+            widget.hotelStream ??
+            FirebaseFirestore.instance
+                .collection('hotels')
+                .snapshots()
+                .map(
+                  (snapshot) => snapshot.docs.map((doc) => doc.data()).toList(),
+                ),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return const Center(child: Text('Unable to load hotel locations.'));
@@ -163,9 +172,7 @@ class _MapPageState extends State<MapPage> {
 
           final hotelMarkers = <Marker>[];
 
-          for (final doc in snapshot.data!.docs) {
-            final data = doc.data();
-
+          for (final data in snapshot.data!) {
             final latitude = data['latitude'];
             final longitude = data['longitude'];
 
@@ -275,6 +282,20 @@ class _MapPageState extends State<MapPage> {
                   MarkerLayer(markers: hotelMarkers),
                 ],
               ),
+
+              if (snapshot.data!.isEmpty)
+                const Positioned.fill(
+                  child: IgnorePointer(
+                    child: Center(
+                      child: Card(
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text('No hotels available at the moment.'),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
 
               Positioned(
                 right: 15,
