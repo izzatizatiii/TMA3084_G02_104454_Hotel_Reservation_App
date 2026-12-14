@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 
+import 'pages/map_page.dart';
+import 'pages/gemini_page.dart';
+import 'services/firestore_service.dart';
+import 'services/auth_service.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
 
 /// Screen 1: Book a Room.
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  final ReservationService? reservationService;
+
+  const BookingFormPage({super.key, this.reservationService});
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -47,33 +53,58 @@ class _BookingFormPageState extends State<BookingFormPage> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final formIsValid = _formKey.currentState!.validate();
     final dateError = validateCheckIn(_checkIn);
     final policyError = validateAgreement(_accepted);
+
     setState(() {
       _dateError = dateError;
       _policyError = policyError;
     });
-    if (!formIsValid || dateError != null || policyError != null) return;
+
+    if (!formIsValid || dateError != null || policyError != null) {
+      return;
+    }
 
     final guest = _nameController.text.trim();
-    final checkInText =
-        MaterialLocalizations.of(context).formatShortDate(_checkIn!);
+    final checkIn = _checkIn!;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Booking saved for $guest')),
-    );
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => RoomListPage(
-          preferred: _room,
-          guests: _guests.round(),
-          checkIn: checkInText,
+    try {
+      await (widget.reservationService ?? FirestoreService()).saveReservation(
+        hotelId: null,
+        guestName: guest,
+        phone: _phoneController.text.trim(),
+        checkInDate: checkIn,
+        numberOfGuests: _guests.round(),
+        roomType: _room.name,
+        breakfast: _breakfast,
+      );
+
+      if (!mounted) return;
+
+      final checkInText = MaterialLocalizations.of(context)
+          .formatShortDate(checkIn);
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Booking saved for $guest')));
+
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => RoomListPage(
+            preferred: _room,
+            guests: _guests.round(),
+            checkIn: checkInText,
+          ),
         ),
-      ),
-    );
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Failed to save booking: $e')));
+    }
   }
 
   @override
@@ -86,12 +117,50 @@ class _BookingFormPageState extends State<BookingFormPage> {
         : MaterialLocalizations.of(context).formatShortDate(checkIn);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book a Room')),
+      appBar: AppBar(
+        title: const Text('Book a Room'),
+        actions: [
+          // Gemini AI button
+          IconButton(
+            tooltip: 'Gemini AI Assistant',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const GeminiPage()),
+              );
+            },
+          ),
+
+          IconButton(
+            tooltip: 'Hotel Map',
+            icon: const Icon(Icons.map),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const MapPage()),
+              );
+            },
+          ),
+
+          // Logout button
+          IconButton(
+            tooltip: 'Logout',
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              await AuthService().logout();
+            },
+          ),
+        ],
+      ),
+
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         // MY CHANGE (visual): the form sits on a rounded card
         child: Card(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Form(

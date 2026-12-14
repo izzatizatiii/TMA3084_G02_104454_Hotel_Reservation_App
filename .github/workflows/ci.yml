@@ -1,4 +1,5 @@
-name: CI
+
+name: Test
 
 on:
   push:
@@ -6,10 +7,12 @@ on:
   pull_request:
 
 jobs:
-  build:
+  test:
+    name: Flutter Test
     runs-on: ubuntu-latest
+
     steps:
-      - name: Get the code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Flutter
@@ -19,13 +22,13 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install packages
+      - name: Install dependencies
         run: flutter pub get
 
       - name: Analyze
         run: flutter analyze
 
-      - name: Test with coverage
+      - name: Run tests
         run: flutter test --coverage
 
       - name: Upload coverage report

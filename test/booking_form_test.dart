@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hotel_reservation_app/booking_form_page.dart';
 import 'package:hotel_reservation_app/room_list_page.dart';
+import 'package:hotel_reservation_app/services/firestore_service.dart';
 
 const reserveLabel = 'Reserve';
 const checkInLabel = 'Choose check-in date';
@@ -9,6 +10,21 @@ const checkInLabel = 'Choose check-in date';
 // Messages given in the acceptance criteria.
 const phoneInvalidError = 'Use 10 or 11 digits, numbers only';
 const nameTooShortError = 'Name must have at least 3 characters';
+
+class FakeReservationService implements ReservationService {
+  @override
+  Future<void> saveReservation({
+    String? hotelId,
+    required String guestName,
+    required String phone,
+    required DateTime checkInDate,
+    required int numberOfGuests,
+    required String roomType,
+    required bool breakfast,
+  }) async {
+    // Simulate a successful reservation.
+  }
+}
 
 Finder get nameField => find.byType(TextFormField).at(0);
 Finder get phoneField => find.byType(TextFormField).at(1);
@@ -29,8 +45,13 @@ Finder customErrorTexts(WidgetTester tester) {
   return find.byWidgetPredicate((w) => w is Text && w.style == style);
 }
 
-Future<void> pumpForm(WidgetTester tester) async {
-  await tester.pumpWidget(const MaterialApp(home: BookingFormPage()));
+Future<void> pumpForm(
+  WidgetTester tester, {
+  ReservationService? reservationService,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(home: BookingFormPage(reservationService: reservationService)),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -62,7 +83,7 @@ void main() {
     'AC1: tapping Reserve with every field empty shows errors for name, '
     'phone, check-in date, and policy',
     (tester) async {
-      await pumpForm(tester);
+      await pumpForm(tester, reservationService: FakeReservationService());
 
       await tapReserve(tester);
 
@@ -101,7 +122,7 @@ void main() {
     'AC4: valid name, phone, check-in date, and accepted policy opens '
     'the Choose Your Room screen',
     (tester) async {
-      await pumpForm(tester);
+      await pumpForm(tester, reservationService: FakeReservationService());
 
       await tester.enterText(nameField, 'Alice Tan');
       await tester.enterText(phoneField, '0123456789');
